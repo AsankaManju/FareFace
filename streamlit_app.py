@@ -95,7 +95,12 @@ if uploaded_file is not None:
 
     # Predict
     with torch.no_grad():
+        logits = model(input_tensor)
         outputs = model(input_tensor)
         pred = torch.argmax(outputs, dim=1).item()
+        probabilities = torch.nn.functional.softmax(logits, dim=1)[0]
+        confidence, winning_index = torch.max(probabilities, dim=0)
+        
 
     st.success(f"Predicted Age Group: {age_labels[pred]}")
+    st.success(f"Confidence: {confidence.item() * 100:.2f}%")")
